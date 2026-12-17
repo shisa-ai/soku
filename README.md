@@ -31,9 +31,6 @@ DE-1's public index comes from the DE-2 card. The remaining DE-1 results,
 AG News scores and Jev latency come from the [DE-1 card](https://huggingface.co/shisa-ai/shisa-de-1#evaluation).
 A dash means the cards don't report a score.
 
-Latency isn't directly comparable across setups. Soku 2.1 ran on one RTX PRO
-6000 and DE-2 on one H20-3e. The cards don't give run dates and serving
-fingerprints for every result. We haven't rerun these benchmarks here.
 
 ## Install
 
