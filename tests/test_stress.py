@@ -7,7 +7,7 @@ import httpx
 import pytest
 
 from scripts.stress_api import BudgetStop, Meter, percentile, validate
-from shisa_de.readout import LetterRead
+from soku.readout import LetterRead
 
 
 def make_meter(tmp_path, handler=None, **kwargs):

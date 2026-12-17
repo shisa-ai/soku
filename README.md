@@ -1,7 +1,9 @@
-# shisa-de
+# soku
 
-A Python client for [Shisa DE-1](https://huggingface.co/shisa-ai/shisa-de-1),
-DE-2 and DE-2.1, models for classification and typed decisions.
+A Python client for [Shisa Soku 2.1](https://huggingface.co/shisa-ai/soku-2.1),
+[Shisa DE-1](https://huggingface.co/shisa-ai/shisa-de-1), and
+[Shisa DE-2](https://huggingface.co/shisa-ai/shisa-de-2) decision models:
+classification and typed decisions.
 
 Give it text, images, or structured data and a set of labels or questions. It
 returns answers, probabilities, and request usage, not generated prose. The
@@ -10,10 +12,10 @@ client loads only a tokenizer; model weights stay on the server.
 - **DE-1** is available from your own OpenAI-compatible server.
 - **DE-2** is available on [Shisa API](https://platform.shisa.ai/) and as
   [`shisa-ai/shisa-de-2`](https://huggingface.co/shisa-ai/shisa-de-2) from your
-  own OpenAI-compatible server; see [Use DE-2](#use-de-2).
-- **DE-2.1** ([`shisa-ai/shisa-de-2.1`](https://huggingface.co/shisa-ai/shisa-de-2.1))
+  own OpenAI-compatible server; see [Use DE-2 and Soku 2.1](#use-de-2-and-soku-21).
+- **Soku 2.1** ([`shisa-ai/soku-2.1`](https://huggingface.co/shisa-ai/soku-2.1))
   is DE-2 with new weights: the same prompt, readout and policy, its own
-  calibration. Pass `model="shisa-ai/shisa-de-2.1"` to use it.
+  calibration. Pass `model="shisa-ai/soku-2.1"` to use it.
 
 ## Benchmark snapshot
 
@@ -29,7 +31,7 @@ client loads only a tokenizer; model weights stay on the server.
 Requires Python 3.10 or newer.
 
 ```bash
-pip install shisa-de
+pip install soku
 ```
 
 Release notes are in [CHANGELOG.md](CHANGELOG.md).
@@ -46,7 +48,7 @@ export SHISA_API_KEY="your-api-key"
 No endpoint or model argument is needed:
 
 ```python
-from shisa_de import DecisionModel
+from soku import DecisionModel
 
 with DecisionModel() as de:
     result = de.classify(
@@ -64,8 +66,8 @@ The client needs neither PyTorch nor a GPU.
 Check your setup from the command line:
 
 ```bash
-shisa-de doctor
-shisa-de ask --state 'WINNER! Claim your free prize now!' --labels spam,ham
+soku doctor
+soku ask --state 'WINNER! Claim your free prize now!' --labels spam,ham
 ```
 
 ## Classify with labels
@@ -74,7 +76,7 @@ Each named label set is a separate question. Labels can be plain strings or a
 mapping from labels to descriptions:
 
 ```python
-from shisa_de import DecisionModel
+from soku import DecisionModel
 
 with DecisionModel() as de:
     result = de.classify(
@@ -110,7 +112,7 @@ Other label-set forms:
 ordered scores (`Score`):
 
 ```python
-from shisa_de import Choice, DecisionModel, Noul, Score
+from soku import Choice, DecisionModel, Noul, Score
 
 with DecisionModel() as de:
     result = de.decide(
@@ -152,7 +154,7 @@ Pass a local image path, an HTTP(S) image URL, or a base64 image data URL as
 `image=`:
 
 ```python
-from shisa_de import DecisionModel
+from soku import DecisionModel
 
 with DecisionModel() as de:
     result = de.classify(
@@ -166,7 +168,7 @@ with DecisionModel() as de:
 ```
 
 ```bash
-shisa-de ask --image photo.jpg --labels cat,dog,bird --prompt 'What animal is shown?'
+soku ask --image photo.jpg --labels cat,dog,bird --prompt 'What animal is shown?'
 ```
 
 `decide(..., image="photo.jpg")` asks typed questions about an image too. Local
@@ -185,7 +187,7 @@ A single DE-1 question holds at most 26 options. For a text choice with 27 to
 each, and asks a final question among the winners:
 
 ```python
-from shisa_de import Choice, DecisionModel
+from soku import Choice, DecisionModel
 
 with DecisionModel() as de:
     result = de.decide("Route this support request", {
@@ -214,7 +216,7 @@ call, to reject wide choices instead. The
 has the algorithm, its cost, and the evidence behind it.
 
 DE-2 does not need any of this: it reads up to 256 options in one question and
-returns an ordinary probability distribution. See [Use DE-2](#use-de-2).
+returns an ordinary probability distribution. See [Use DE-2 and Soku 2.1](#use-de-2-and-soku-21).
 
 ## Probabilities and calibration
 
@@ -229,18 +231,20 @@ calibrated in `answer.calibrated` and `answer.temperature`.
 | DE-1 large label sets | Finalist scores, never calibrated |
 
 Each bundled calibration is applied only to the model it was fitted on:
-`shisa-ai/shisa-de-1`, `shisa-ai/shisa-de-2` and `shisa-ai/shisa-de-2.1`, picked
+`shisa-ai/shisa-de-1`, `shisa-ai/shisa-de-2` and `shisa-ai/soku-2.1`, picked
 by the model ID (or, for a server that aliases it, the tokenizer name). A name that
-contains a released checkpoint's name, such as `shisa-ai/shisa-de-2.1-FP8-dynamic` or a
-local `shisa-de-2.1` directory, gets that checkpoint's record. Any other checkpoint gets
-raw probabilities and a warning. The DE-2 and DE-2.1 temperatures
-differ: DE-2.1 is less overconfident, and DE-2's fit over-corrects it. Probabilities
+contains a released checkpoint's name, such as `shisa-ai/soku-2.1-FP8-dynamic` or a
+local `soku-2.1` directory, gets that checkpoint's record. The former
+`shisa-ai/shisa-de-2.1` checkpoint id and local `shisa-de-2.1` names still resolve
+to the same record. Any other checkpoint gets raw probabilities and a warning.
+The DE-2 and Soku 2.1 temperatures differ: Soku 2.1 is less overconfident, and
+DE-2's fit over-corrects it. Probabilities
 read after a thinking step are the least reliable
 ([details](docs/READOUT-DE2.md#7-calibration)). To use a calibration you fitted yourself, or to
 vouch for the bundled one on another checkpoint, pass it in:
 
 ```python
-from shisa_de import DecisionModel, calibration_for, load_calibration_file
+from soku import DecisionModel, calibration_for, load_calibration_file
 
 DecisionModel(model="my-de1-finetune", family="de1", calibration=calibration_for("de1"))
 DecisionModel(model="my-checkpoint", family="de2", calibration=load_calibration_file("my.json"))
@@ -256,7 +260,7 @@ Pass `probability=True` when you need the distribution itself, such as a
 forecast, rather than the winning label:
 
 ```python
-from shisa_de import DecisionModel, Noul
+from soku import DecisionModel, Noul
 
 with DecisionModel() as de:
     result = de.decide(
@@ -288,7 +292,7 @@ at it. The [DE-1 model card](https://huggingface.co/shisa-ai/shisa-de-1) has
 serving guidance for DE-1.
 
 ```python
-from shisa_de import DecisionModel
+from soku import DecisionModel
 
 with DecisionModel.from_endpoint(
     "http://127.0.0.1:8021/v1",
@@ -303,9 +307,9 @@ with DecisionModel.from_endpoint(
 ```
 
 ```bash
-export SHISA_DE_ENDPOINT=http://127.0.0.1:8021/v1
-shisa-de doctor
-shisa-de ask --state 'Please refund my duplicate payment.' --labels refund_request,order_status
+export SOKU_ENDPOINT=http://127.0.0.1:8021/v1
+soku doctor
+soku ask --state 'Please refund my duplicate payment.' --labels refund_request,order_status
 ```
 
 - A server root URL and a URL ending in `/v1` are both accepted.
@@ -321,20 +325,20 @@ shisa-de ask --state 'Please refund my duplicate payment.' --labels refund_reque
 
 | Setting | Resolution order |
 | --- | --- |
-| Endpoint | `base_url=` / `--base-url`, then `SHISA_DE_ENDPOINT`, then the hosted default |
-| API key | `api_key=`, then `SHISA_DE_API_KEY`, then `SHISA_API_KEY` |
+| Endpoint | `base_url=` / `--base-url`, then `SOKU_ENDPOINT`, then the hosted default |
+| API key | `api_key=`, then `SOKU_API_KEY`, then `SHISA_API_KEY` |
 | Model | `model=` / `--model`, otherwise `shisa-ai/shisa-de-2` |
 | Tokenizer | `tokenizer=` / `--tokenizer`, otherwise the model ID |
-| Model family | `family=` / `--family`, then `de-1` or `de-2` in the model ID, then in the tokenizer name, otherwise DE-2 with a warning |
+| Model family | `family=` / `--family`, then `de-1`, `de-2` or `soku` in the model ID, then in the tokenizer name, otherwise DE-2 with a warning |
 
 An explicit `api_key=""` disables authentication. Otherwise keys from the
 environment are sent to local endpoints too.
 
-## Use DE-2
+## Use DE-2 and Soku 2.1
 
-The same `classify` and `decide` calls work against DE-2 and DE-2.1, which share
+The same `classify` and `decide` calls work against DE-2 and Soku 2.1, which share
 one contract. DE-2 is on Shisa API; you can also serve either yourself with
-`vllm serve shisa-ai/shisa-de-2.1` (or `shisa-ai/shisa-de-2`) and point the client
+`vllm serve shisa-ai/soku-2.1` (or `shisa-ai/shisa-de-2`) and point the client
 at it.
 The client asks DE-2 differently from DE-1, the way DE-2 was built to be asked:
 
@@ -345,16 +349,16 @@ The client asks DE-2 differently from DE-1, the way DE-2 was built to be asked:
 - **Text choices go up to 256 options** in one question, with a full probability
   distribution and a confidence.
 - **Probabilities are calibrated per read** on `shisa-ai/shisa-de-2` and
-  `shisa-ai/shisa-de-2.1`, each with its own record: answers read once, twice,
+  `shisa-ai/soku-2.1`, each with its own record: answers read once, twice,
   and after thinking each get their own fit. Other DE-2 checkpoints get raw
   probabilities.
 
 ```python
-from shisa_de import Choice, DecisionModel
+from soku import Choice, DecisionModel
 
 with DecisionModel.from_endpoint(
     "http://127.0.0.1:8000/v1",
-    model="shisa-ai/shisa-de-2.1",
+    model="shisa-ai/soku-2.1",
     api_key="",
 ) as de:
     result = de.decide("Route this support request", {
@@ -369,7 +373,7 @@ with DecisionModel.from_endpoint(
 ```
 
 ```bash
-shisa-de doctor --base-url http://127.0.0.1:8000/v1 --model shisa-ai/shisa-de-2.1 --probe
+soku doctor --base-url http://127.0.0.1:8000/v1 --model shisa-ai/soku-2.1 --probe
 ```
 
 For your own DE-2 checkpoint under another name, pass `model=` as your server
@@ -377,9 +381,9 @@ names it, `family="de2"`, and `tokenizer="google/gemma-4-26B-A4B-it"`.
 
 **Say which family the model is.** DE-1 and DE-2 are asked differently, so a
 model read as the wrong family returns answers nobody has measured. The client
-recognizes `de-1` or `de-2` in the model ID or tokenizer name. Anything else is
-treated as DE-2 with a warning, so pass `family="de1"` or `family="de2"` when
-the ID does not say.
+recognizes `de-1`, `de-2` or `soku` in the model ID or tokenizer name; Soku 2.1
+is read through the `de2` family. Anything else is treated as DE-2 with a
+warning, so pass `family="de1"` or `family="de2"` when the ID does not say.
 
 **Trade accuracy for speed** with the [read settings](#read-settings): a
 thinking step takes seconds where an ordinary answer takes tens of milliseconds.
@@ -478,7 +482,7 @@ so this reads as a base-model prior rather than a DE-2 habit.
 | Setting | What it does |
 | --- | --- |
 | `strip_state_quotes=True` | Remove delimiter quote characters from the edges of state strings before rendering. Default: off |
-| `--strip-state-quotes` | The same setting for `shisa-de doctor`, `ask` and `explain` |
+| `--strip-state-quotes` | The same setting for `soku doctor`, `ask` and `explain` |
 
 `"text"`, `"text`, `text"`, `""text` and `text""` all reach the model as
 `text`, while interior quoting such as `He said "hi"` is kept. The delimiters
@@ -504,10 +508,10 @@ rule there; the package exports `strip_quote_delimiters` for that.
 
 | Command | What it does |
 | --- | --- |
-| `shisa-de doctor` | Checks the endpoint, the model ID, the tokenizer, and whether the calibration belongs to the served model. Exits non-zero on a problem |
-| `shisa-de doctor --probe` | Also sends one question, and reports how the server handles the image path |
-| `shisa-de ask` | Classifies `--state` (text or JSON) against `--labels`, optionally with `--image` |
-| `shisa-de explain` | Prints the prompt, the answer tokens, the logprobs, and the final distribution for one question |
+| `soku doctor` | Checks the endpoint, the model ID, the tokenizer, and whether the calibration belongs to the served model. Exits non-zero on a problem |
+| `soku doctor --probe` | Also sends one question, and reports how the server handles the image path |
+| `soku ask` | Classifies `--state` (text or JSON) against `--labels`, optionally with `--image` |
+| `soku explain` | Prints the prompt, the answer tokens, the logprobs, and the final distribution for one question |
 
 All of them accept `--base-url`, `--model`, `--tokenizer`, `--family`,
 `--policy`, `--calibration` (a family name or a path to a calibration file), and
@@ -529,8 +533,8 @@ arithmetic are specified so that another client can be written from them:
 ## Development
 
 ```bash
-git clone https://github.com/shisa-ai/shisa-de.git
-cd shisa-de
+git clone https://github.com/shisa-ai/soku.git
+cd soku
 python -m pip install -e '.[dev]'
 python -m pytest tests/
 ```
@@ -539,11 +543,11 @@ Offline tests use a stub tokenizer and mock HTTP transport. Live tests spend
 real API requests and are opt-in:
 
 ```bash
-SHISA_DE_LIVE=1 python -m pytest tests/test_live.py -v
+SOKU_LIVE=1 python -m pytest tests/test_live.py -v
 ```
 
 Live tests use the same endpoint and API-key environment variables as the
-client. Set `SHISA_DE_MODEL` and `SHISA_DE_TOKENIZER` to run them against
+client. Set `SOKU_MODEL` and `SOKU_TOKENIZER` to run them against
 another served model.
 
 ## License

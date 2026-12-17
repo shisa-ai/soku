@@ -19,7 +19,7 @@ adapter `de2-v4-lr5e5-e3-s7` on `google/gemma-4-26B-A4B-it` (snapshot
 attention backend, fingerprint `vllm-0.30.0-709530de`, on 2026-10-06. They
 describe that candidate on a local server, not the released
 `shisa-ai/shisa-de-2`; the calibration in section 7 is the exception.
-`shisa-ai/shisa-de-2.1` is read through this same contract; only its weights
+`shisa-ai/soku-2.1` is read through this same contract; only its weights
 and its calibration record differ.
 Re-measure on the endpoint you deploy against.
 
@@ -33,7 +33,7 @@ Re-measure on the endpoint you deploy against.
 | Reading the codes | Top 20 logprobs, one fallback request per missing letter | Every code requested by token id ([section 3](#3-reading-the-codes)) |
 | Wide text choices | 27 to 676 through chunked finalist selection | 27 to 256 in one prompt; above 256 rejected |
 | Thinking | Never | When the first read is unsure ([section 4](#4-the-thinking-read)) |
-| Calibration | Bundled temperatures for `shisa-ai/shisa-de-1` | Bundled temperatures per read for `shisa-ai/shisa-de-2` and for `shisa-ai/shisa-de-2.1` ([section 7](#7-calibration)) |
+| Calibration | Bundled temperatures for `shisa-ai/shisa-de-1` | Bundled temperatures per read for `shisa-ai/shisa-de-2` and for `shisa-ai/soku-2.1` ([section 7](#7-calibration)) |
 | Images | One direct read on the chat endpoint | The same ([section 6](#6-images)) |
 
 Up to 26 options the two contracts render the same one-pass prompt: the codes
@@ -81,7 +81,7 @@ Option `i` is shown code `i` of a fixed list of 256: `A` to `Z`, then two-letter
 uppercase codes in lexical order, `AA`, `AB`, ... `IW`. The list is data, not a
 rule: it is the pairs that pass a single-token answer-boundary audit on the
 Gemma tokenizer, so `GZ` is absent because it fails there. It ships as
-`shisa_de/data/codebook-de2.json` and is the list DE-2 was trained with (source:
+`soku/data/codebook-de2.json` and is the list DE-2 was trained with (source:
 research repository, `evals/reports/de2-token-code-audit.json`,
 `candidate_codebook_256`).
 
@@ -120,7 +120,7 @@ assert tok.encode("<channel|>" + code, add_special_tokens=False) == [close_id, c
 
 The DE-1 form re-tokenizes the whole prompt once per letter, which a 256-option
 question cannot afford. `Readout.check_code_boundary` runs this form on every
-read, and `shisa-de doctor` runs it over all 256 codes.
+read, and `soku doctor` runs it over all 256 codes.
 
 ## 2. The repeated read
 
@@ -327,7 +327,7 @@ the template writes a space after a system message that arrives that way. The
 image prompt therefore carries one token the text prompt does not, after the
 system line. DE-2 was trained on the string rendering, without images. Each
 image read records what it saw in `result.raw[head]["system_render"]`
-(`string`, `differs` or `unverified`), and `shisa-de doctor --probe` reports it
+(`string`, `differs` or `unverified`), and `soku doctor --probe` reports it
 for the endpoint.
 
 Serving with `--chat-template-content-format string` removes the space from
@@ -385,11 +385,12 @@ Limits of this fit, also recorded in the record's `note`:
 - At 64 concurrent requests, 54 of the 529 questions below the gate read at or
   above it on a second pass and did not think.
 
-### DE-2.1
+### Soku 2.1
 
-`shisa-ai/shisa-de-2.1` has its own record,
-`shisa_de/data/calibration-de2.1.json`, chosen when the model ID (or the
-tokenizer name) names it:
+`shisa-ai/soku-2.1` has its own record,
+`soku/data/calibration-soku-2.1.json`, chosen when the model ID (or the
+tokenizer name) names it. The former `shisa-ai/shisa-de-2.1` checkpoint id and
+local `shisa-de-2.1` names resolve to the same record:
 
 | Read | `Answer.strategy` | noul | choice and score |
 | --- | --- | ---: | ---: |
@@ -397,7 +398,7 @@ tokenizer name) names it:
 | `repeat2` | `repeat2` | 2.11 | 1.64 |
 | `think` | `repeat2-think` | 5.23 | 5.23 |
 
-Measured on 2026-10-19 against the DE-2.1 release candidate's merged weights
+Measured on 2026-10-19 against the Soku 2.1 release candidate's merged weights
 before upload, on a local vLLM 0.30.0 server (merged BF16, Triton attention
 chosen by default, one RTX PRO 6000, 64 concurrent requests), through this
 client with the same two scripts and no time cap: all 19,597 questions of 59
@@ -412,7 +413,7 @@ suites read once and twice, 1,396 below the gate sent to the thinking read,
 | `repeat2` | choice | 6,240 | 86.7% | 92.8% | 0.062 | 0.024 |
 | `think` | both | 1,298 | 62.1% | 93.7% | 0.320 | 0.086 |
 
-DE-2.1 is less overconfident than DE-2, and DE-2's temperatures over-correct
+Soku 2.1 is less overconfident than DE-2, and DE-2's temperatures over-correct
 it: on the same held-out half they leave ECE at 0.034 and 0.045 read once and
 0.048 and 0.042 read twice, the read-twice noul worse than raw. The research
 repository's comparison is `evals/reports/de21-rc-calibration-v1.json` there;
@@ -432,7 +433,7 @@ DE-1 readout does not apply; [the DE-1 page](READOUT.md#8-calibration) has the
 rule.
 
 An earlier fit on a candidate adapter is kept, not applied, under `withheld` in
-`shisa_de/data/calibration-de2.json`: it was made on the one-pass scaffold,
+`soku/data/calibration-de2.json`: it was made on the one-pass scaffold,
 in-sample, through Transformers rather than a server.
 
 ## 8. Serving
@@ -502,7 +503,7 @@ SYSTEM = ("Apply the supplied criterion to the supplied evidence. Choose exactly
           "option. Respond with only its uppercase letter, with no explanation or reasoning.")
 REPEAT = "\n\nRead the same input again before answering:\n"
 tok = AutoTokenizer.from_pretrained("google/gemma-4-26B-A4B-it")
-CODES = json.load(open("shisa_de/data/codebook-de2.json"))["codes"]
+CODES = json.load(open("soku/data/codebook-de2.json"))["codes"]
 
 def ask(state, criterion, options, base_url="http://127.0.0.1:8021"):
     codes = CODES[:len(options)]
@@ -547,16 +548,16 @@ The SDK can remove those delimiters before serialization with
 `"text"`, `"text`, `text"`, `""text` and `text""` as `text` while keeping
 interior quoting. It is off by default, so the client matches the reference
 implementation above unless a caller asks for it. A caller that renders prompts
-itself can apply `shisa_de.strip_quote_delimiters` to the state for the same
+itself can apply `soku.strip_quote_delimiters` to the state for the same
 result.
 
 ## 11. Verification
 
 ```bash
-shisa-de doctor --model de2-v4-lr5e5-e3-s7 --tokenizer google/gemma-4-26B-A4B-it --probe
-shisa-de explain --model de2-v4-lr5e5-e3-s7 --tokenizer google/gemma-4-26B-A4B-it --labels spam,ham
-SHISA_DE_LIVE=1 SHISA_DE_ENDPOINT=http://127.0.0.1:8021 SHISA_DE_MODEL=de2-v4-lr5e5-e3-s7 \
-  SHISA_DE_TOKENIZER=google/gemma-4-26B-A4B-it python -m pytest tests/test_live.py -v
+soku doctor --model de2-v4-lr5e5-e3-s7 --tokenizer google/gemma-4-26B-A4B-it --probe
+soku explain --model de2-v4-lr5e5-e3-s7 --tokenizer google/gemma-4-26B-A4B-it --labels spam,ham
+SOKU_LIVE=1 SOKU_ENDPOINT=http://127.0.0.1:8021 SOKU_MODEL=de2-v4-lr5e5-e3-s7 \
+  SOKU_TOKENIZER=google/gemma-4-26B-A4B-it python -m pytest tests/test_live.py -v
 ```
 
 `doctor` lists the served models, resolves all 256 codes and checks their

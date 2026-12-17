@@ -30,7 +30,7 @@ DE-2 keeps the scaffold and changes the read (`docs/READOUT-DE2.md`): options
 beyond `Z` take codes from a pinned codebook, every candidate's logprob is
 requested by token id in one request (`Readout.read_codes`), the user turn may
 be rendered twice, and `Readout.think` generates a bounded thought that the
-codes are then read after. `shisa_de/policy.py` sequences those reads.
+codes are then read after. `soku/policy.py` sequences those reads.
 
 Apart from that bounded thought, nothing here generates text, and nothing
 outside the option codes is part of the answer.
@@ -127,7 +127,7 @@ CANDIDATE_ID_LIMIT = 128
 @lru_cache(maxsize=1)
 def codebook() -> tuple[str, ...]:
     """The pinned DE-2 answer codes, in order: `A` to `Z`, then uppercase pairs."""
-    text = resources.files("shisa_de").joinpath(CODEBOOK_FILE).read_text(encoding="utf-8")
+    text = resources.files("soku").joinpath(CODEBOOK_FILE).read_text(encoding="utf-8")
     codes = tuple(json.loads(text)["codes"])
     if codes[:len(LETTERS)] != tuple(LETTERS) or len(set(codes)) != len(codes) or len(codes) != MAX_CODES:
         raise ReadoutError(f"{CODEBOOK_FILE} is not the pinned {MAX_CODES}-code codebook")
@@ -233,7 +233,7 @@ class Readout:
         self.system_prompt = system_prompt
         self.max_logprobs = max_logprobs
         # Off by default: the state renders verbatim unless the caller asks for
-        # the delimiter strip (see `shisa_de.state`).
+        # the delimiter strip (see `soku.state`).
         self.strip_state_quotes = bool(strip_state_quotes)
         self._tokenizer = None
         self._slot_cache: dict[str, Slot] = {}

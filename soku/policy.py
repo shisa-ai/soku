@@ -2,7 +2,7 @@
 
 DE-2 answers from a sequence of reads over the same weights rather than from
 one. `docs/READOUT-DE2.md` is the contract; this module sequences the reads
-`shisa_de/readout.py` provides.
+`soku/readout.py` provides.
 
 1. Render the scaffold with the user turn written twice and read the codes.
 2. If the top probability of that read is below `THINK_GATE` and the question

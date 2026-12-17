@@ -10,7 +10,8 @@ source is reported.
 Resolution order:
 
 1. a declared family (`DecisionModel(family=...)`, `--family`);
-2. a slug in the served model id (`shisa-ai/shisa-de-1`, `de2-v4-...`);
+2. a slug in the served model id (`shisa-ai/shisa-de-1`, `de2-v4-...`,
+   `shisa-ai/soku-2.1`);
 3. a slug in the tokenizer source, for a server that aliases the model id;
 4. `DEFAULT_FAMILY`, as an assumption. DE-2 is the forward line, so an id that
    says nothing is read as DE-2, and the client warns when it does so.
@@ -28,6 +29,9 @@ DE1_SLUG = re.compile(r"(?<![a-z0-9])de-?1(?![a-z0-9])", re.IGNORECASE)
 #: An explicit DE-2 marker.
 DE2_SLUG = re.compile(r"(?<![a-z0-9])de-?2(?![a-z0-9])", re.IGNORECASE)
 
+#: An explicit Soku marker: Soku 2.1 uses the DE-2 contract.
+SOKU_SLUG = re.compile(r"(?<![a-z0-9])soku(?![a-z0-9])", re.IGNORECASE)
+
 FAMILIES = ("de1", "de2")
 
 #: The family assumed when nothing names one.
@@ -37,7 +41,8 @@ DEFAULT_FAMILY = "de2"
 def _slug_family(text: str | None) -> str | None:
     """The one family a string names, or `None` when it names neither or both."""
     text = text or ""
-    de1, de2 = bool(DE1_SLUG.search(text)), bool(DE2_SLUG.search(text))
+    de1 = bool(DE1_SLUG.search(text))
+    de2 = bool(DE2_SLUG.search(text)) or bool(SOKU_SLUG.search(text))
     if de1 == de2:
         return None
     return "de1" if de1 else "de2"
@@ -80,5 +85,5 @@ def resolve_family(model_id: str | None, tokenizer: str | None = None,
     return DEFAULT_FAMILY, "assumed"
 
 
-__all__ = ["DE1_SLUG", "DE2_SLUG", "DEFAULT_FAMILY", "FAMILIES", "family_is_explicit",
+__all__ = ["DE1_SLUG", "DE2_SLUG", "SOKU_SLUG", "DEFAULT_FAMILY", "FAMILIES", "family_is_explicit",
            "model_family", "normalize_family", "resolve_family"]

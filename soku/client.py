@@ -42,8 +42,8 @@ from .readout import MAX_CODES, READOUT_VERSIONS, LetterRead, Readout, ReadoutEr
 
 DEFAULT_ENDPOINT = "https://api.shisa.ai/openai"
 DEFAULT_MODEL = "shisa-ai/shisa-de-2"
-ENDPOINT_ENV = "SHISA_DE_ENDPOINT"
-API_KEY_ENVS = ("SHISA_DE_API_KEY", "SHISA_API_KEY")
+ENDPOINT_ENV = "SOKU_ENDPOINT"
+API_KEY_ENVS = ("SOKU_API_KEY", "SHISA_API_KEY")
 
 
 @dataclass
@@ -262,14 +262,15 @@ def _multi_label_question(head: str) -> str:
 
 
 class DecisionModel:
-    """A client for a served DE-1 or DE-2 decision model.
+    """A client for a served DE-1, DE-2 or Soku 2.1 decision model.
 
     The model is served, never loaded: this class holds an HTTP client and a
     tokenizer, and the weights stay on the GPU server.
 
     ``family`` declares which contract the served checkpoint is read through
-    (``"de1"`` or ``"de2"``). Left unset it is taken from the model id, then the
-    tokenizer source, and otherwise assumed to be DE-2 with a warning.
+    (``"de1"`` or ``"de2"``; Soku 2.1 uses ``"de2"``). Left unset it is taken
+    from the model id, then the tokenizer source, and otherwise assumed to be
+    DE-2 with a warning.
     ``policy`` selects the DE-2 read: ``"repeat-think"`` (the default),
     ``"repeat"`` or ``"direct"``; DE-1 is always ``"direct"``.
 
@@ -338,7 +339,7 @@ class DecisionModel:
         self.family_explicit = self.family_source != "assumed"
         if not self.family_explicit:
             warnings.warn(
-                f"{self.model!r} names neither DE-1 nor DE-2, so it is read as {self.family!r}; "
+                f"{self.model!r} names neither DE-1, DE-2 nor Soku, so it is read as {self.family!r}; "
                 "pass family='de1' or family='de2' to say which contract it was trained for",
                 stacklevel=2,
             )
@@ -436,8 +437,8 @@ class DecisionModel:
         """Pick a checkpoint by name and talk to it where it is served.
 
         No weights are downloaded. The endpoint comes from `base_url`, then
-        `SHISA_DE_ENDPOINT`, then the hosted default, and the key comes from
-        `SHISA_DE_API_KEY` or `SHISA_API_KEY`.
+        `SOKU_ENDPOINT`, then the hosted default, and the key comes from
+        `SOKU_API_KEY` or `SHISA_API_KEY`.
         """
         return cls(base_url=base_url, model=model, **kwargs)
 
@@ -488,7 +489,7 @@ class DecisionModel:
         }
         if not self.family_explicit:
             report["family_note"] = (
-                f"{self.model!r} carries no DE-1 or DE-2 slug; {self.family!r} was assumed, "
+                f"{self.model!r} carries no DE-1, DE-2 or Soku slug; {self.family!r} was assumed, "
                 "not detected"
             )
         matched = self.calibration_level != "mismatch"

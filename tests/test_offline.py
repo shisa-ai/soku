@@ -22,9 +22,9 @@ import contextlib
 import httpx
 import pytest
 
-from shisa_de import Choice, DEFAULT_MODEL, DecisionModel, Noul, Readout, ReadoutError, Score, softmax
-from shisa_de import strip_quote_delimiters
-from shisa_de.calibration import (
+from soku import Choice, DEFAULT_MODEL, DecisionModel, Noul, Readout, ReadoutError, Score, softmax
+from soku import strip_quote_delimiters
+from soku.calibration import (
     CALIBRATION_FILES,
     CHECKPOINT_CALIBRATION_FILES,
     Calibration,
@@ -36,12 +36,12 @@ from shisa_de.calibration import (
     temper_binary,
     temper_distribution,
 )
-from shisa_de.family import family_is_explicit, model_family, resolve_family
-from shisa_de.client import Decision, _MultiLabel, _question_from_head
-from shisa_de.images import ImageError, prepare_image, validate_image_url
-from shisa_de.policy import ReadOptions, read_policy, resolve_options
-from shisa_de.questions import MAX_OPTIONS, QuestionError, render_option
-from shisa_de.readout import (
+from soku.family import family_is_explicit, model_family, resolve_family
+from soku.client import Decision, _MultiLabel, _question_from_head
+from soku.images import ImageError, prepare_image, validate_image_url
+from soku.policy import ReadOptions, read_policy, resolve_options
+from soku.questions import MAX_OPTIONS, QuestionError, render_option
+from soku.readout import (
     ANSWER_PREFIX,
     CALIBRATION_COMPATIBLE,
     DE2_READOUT_VERSION,
@@ -197,7 +197,7 @@ def test_probability_image_retains_single_read_and_uncalibrated_default(method):
 
 @pytest.mark.parametrize("separate_readouts", [False, True])
 def test_tokenizer_initialization_is_serialized(monkeypatch, separate_readouts):
-    import shisa_de.readout as readout_module
+    import soku.readout as readout_module
 
     second_attempt = Event()
 
@@ -303,14 +303,14 @@ def test_multi_question_first_call_loads_tokenizer_once(monkeypatch, method):
 # -- hosted configuration and health ------------------------------------------
 
 @pytest.mark.parametrize("constructor", [DecisionModel, DecisionModel.from_pretrained])
-@pytest.mark.parametrize("key_source", ["platform", "de", "explicit"])
+@pytest.mark.parametrize("key_source", ["platform", "soku", "explicit"])
 def test_hosted_defaults_and_api_key_precedence(monkeypatch, constructor, key_source):
-    monkeypatch.delenv("SHISA_DE_ENDPOINT", raising=False)
-    monkeypatch.delenv("SHISA_DE_API_KEY", raising=False)
+    monkeypatch.delenv("SOKU_ENDPOINT", raising=False)
+    monkeypatch.delenv("SOKU_API_KEY", raising=False)
     monkeypatch.setenv("SHISA_API_KEY", "platform-key")
     kwargs = {}
-    if key_source in {"de", "explicit"}:
-        monkeypatch.setenv("SHISA_DE_API_KEY", "de-key")
+    if key_source in {"soku", "explicit"}:
+        monkeypatch.setenv("SOKU_API_KEY", "soku-key")
     if key_source == "explicit":
         kwargs["api_key"] = "explicit-key"
     expected_model = DEFAULT_MODEL
@@ -338,7 +338,7 @@ def test_hosted_defaults_and_api_key_precedence(monkeypatch, constructor, key_so
 @pytest.mark.parametrize("explicit", [False, True])
 @pytest.mark.parametrize("suffix", ["/", "/v1", "/v1/"])
 def test_endpoint_overrides_preserve_custom_model(monkeypatch, explicit, suffix):
-    monkeypatch.setenv("SHISA_DE_ENDPOINT", "http://env.local" + suffix)
+    monkeypatch.setenv("SOKU_ENDPOINT", "http://env.local" + suffix)
     kwargs = {"base_url": "http://explicit.local" + suffix} if explicit else {}
     expected = "http://explicit.local" if explicit else "http://env.local"
 
@@ -356,7 +356,7 @@ def test_endpoint_overrides_preserve_custom_model(monkeypatch, explicit, suffix)
 
 def test_local_endpoint_can_disable_environment_authentication(monkeypatch):
     monkeypatch.setenv("SHISA_API_KEY", "hosted-key")
-    monkeypatch.setenv("SHISA_DE_API_KEY", "de-key")
+    monkeypatch.setenv("SOKU_API_KEY", "soku-key")
     calls = []
 
     def handler(request):
@@ -403,7 +403,7 @@ def test_health_requires_model_access_and_boundary(monkeypatch, status, listed, 
 # -- command line ------------------------------------------------------------
 
 def test_cli_ask_uses_the_supplied_prompt(monkeypatch, capsys):
-    from shisa_de import cli
+    from soku import cli
 
     def handler(request):
         prompt = json.loads(request.content)["prompt"]
@@ -420,7 +420,7 @@ def test_cli_ask_uses_the_supplied_prompt(monkeypatch, capsys):
 
 
 def test_cli_strip_state_quotes_flag_reaches_the_prompt(monkeypatch, capsys):
-    from shisa_de import cli
+    from soku import cli
 
     seen: list = []
 
@@ -445,10 +445,10 @@ def test_cli_strip_state_quotes_flag_reaches_the_prompt(monkeypatch, capsys):
 
 @pytest.mark.parametrize("authenticated", [False, True])
 def test_cli_explain_curl_uses_environment_references_not_secrets(monkeypatch, capsys, authenticated):
-    from shisa_de import cli
+    from soku import cli
 
     monkeypatch.delenv("SHISA_API_KEY", raising=False)
-    monkeypatch.delenv("SHISA_DE_API_KEY", raising=False)
+    monkeypatch.delenv("SOKU_API_KEY", raising=False)
     if authenticated:
         monkeypatch.setenv("SHISA_API_KEY", "secret-not-for-output")
     model = DecisionModel(model="shisa-ai/shisa-de-1", family="de1", transport=httpx.MockTransport(
@@ -459,11 +459,11 @@ def test_cli_explain_curl_uses_environment_references_not_secrets(monkeypatch, c
     assert cli.main(["explain", "--labels", "spam,ham"]) == 0
     output = capsys.readouterr().out
     assert "secret-not-for-output" not in output
-    assert ('Authorization: Bearer ${SHISA_DE_API_KEY:-$SHISA_API_KEY}' in output) is authenticated
+    assert ('Authorization: Bearer ${SOKU_API_KEY:-$SHISA_API_KEY}' in output) is authenticated
 
 
 def test_cli_ask_with_an_image_sends_the_prompt_and_prints_no_image_or_key(tmp_path, monkeypatch, capsys):
-    from shisa_de import cli
+    from soku import cli
 
     payload = b"\x89PNG\r\n\x1a\n" + b"pretend image bytes"
     path = tmp_path / "cat.png"
@@ -1212,6 +1212,8 @@ def test_calibration_is_applied_by_default_and_can_be_turned_off():
     ("de-1", "de1", True),
     ("de1-cont-v1-lr2e5-s7", "de1", True),
     ("shisa-ai/shisa-de-2", "de2", True),
+    ("shisa-ai/soku-2.1", "de2", True),
+    ("soku-2.1", "de2", True),
     ("shisa-ai/shisa-de-2.1", "de2", True),
     ("de2-v4-lr5e5-e3-s7", "de2", True),
     # No slug: DE-2 is assumed, and reported as an assumption.
@@ -1222,6 +1224,7 @@ def test_calibration_is_applied_by_default_and_can_be_turned_off():
     ("de1x", "de2", False),
     # An id that names both families names neither.
     ("de-2-vs-de-1-ablation", "de2", False),
+    ("soku-vs-de-1-ablation", "de2", False),
 ])
 def test_model_family_defaults_to_de2_without_a_de1_slug(model_id, expected, explicit):
     assert model_family(model_id) == expected
@@ -1231,6 +1234,8 @@ def test_model_family_defaults_to_de2_without_a_de1_slug(model_id, expected, exp
 @pytest.mark.parametrize("model_id,tokenizer,declared,expected", [
     ("shisa-ai/shisa-de-1", None, None, ("de1", "model id")),
     ("local-alias", "shisa-ai/shisa-de-1", None, ("de1", "tokenizer")),
+    ("shisa-ai/soku-2.1", None, None, ("de2", "model id")),
+    ("local-alias", "shisa-ai/soku-2.1", None, ("de2", "tokenizer")),
     ("local-alias", "google/gemma-4-26B-A4B-it", None, ("de2", "assumed")),
     ("local-alias", "google/gemma-4-26B-A4B-it", "DE-1", ("de1", "declared")),
     ("shisa-ai/shisa-de-1", None, "de2", ("de2", "declared")),
@@ -1240,7 +1245,7 @@ def test_the_family_is_declared_then_read_from_the_id_then_the_tokenizer(model_i
 
 
 def test_an_assumed_family_warns_and_a_declared_one_does_not(recwarn):
-    with pytest.warns(UserWarning, match="names neither DE-1 nor DE-2"):
+    with pytest.warns(UserWarning, match="names neither DE-1, DE-2 nor Soku"):
         assumed = DecisionModel(model="my-arm")
     assert (assumed.family, assumed.family_source, assumed.family_explicit) == ("de2", "assumed", False)
     recwarn.clear()
@@ -1315,53 +1320,70 @@ def test_each_released_checkpoint_gets_its_own_record():
         assert calibration_for(family, model=model_id).model == record.model
         level, reasons = record.applicability(model_id, READOUT_VERSIONS[family], family=family)
         assert (level, reasons) == ("checkpoint", []), name
-    de21, de2 = calibration_for("de2", model="shisa-ai/shisa-de-2.1"), calibration_for("de2", model="shisa-ai/shisa-de-2")
-    assert de21.model == "shisa-ai/shisa-de-2.1" and de2.model == "shisa-ai/shisa-de-2"
-    assert set(de21.reads) == {"direct", "repeat2", "think"} and de21.reads != de2.reads
-    assert de21.temperatures == de21.reads["repeat2"] and de21.readout_version == DE2_READOUT_VERSION
+    soku21, de2 = calibration_for("de2", model="shisa-ai/soku-2.1"), calibration_for("de2", model="shisa-ai/shisa-de-2")
+    assert soku21.model == "shisa-ai/soku-2.1" and de2.model == "shisa-ai/shisa-de-2"
+    assert set(soku21.reads) == {"direct", "repeat2", "think"} and soku21.reads != de2.reads
+    assert soku21.temperatures == soku21.reads["repeat2"] and soku21.readout_version == DE2_READOUT_VERSION
     # A server that aliases the id is recognised by its tokenizer source.
-    assert calibration_for("de2", model="alias", tokenizer="shisa-ai/shisa-de-2.1").model == "shisa-ai/shisa-de-2.1"
+    assert calibration_for("de2", model="alias", tokenizer="shisa-ai/soku-2.1").model == "shisa-ai/soku-2.1"
+    # The former DE-2.1 id still resolves to Soku 2.1's record.
+    assert calibration_for("de2", model="shisa-ai/shisa-de-2.1").model == "shisa-ai/soku-2.1"
+    assert calibration_for("de2", model="alias", tokenizer="shisa-ai/shisa-de-2.1-FP8-dynamic").model == "shisa-ai/soku-2.1"
     # A checkpoint of the other family does not lend its record.
-    assert calibration_for("de1", model="shisa-ai/shisa-de-2.1").family == "de1"
+    assert calibration_for("de1", model="shisa-ai/soku-2.1").family == "de1"
     # Another DE-2 checkpoint gets the family record, which names DE-2 and is not applied to it.
     assert calibration_for("de2", model="de2-some-arm").model == "shisa-ai/shisa-de-2"
-    assert resolve_calibration("shisa-ai/shisa-de-2.1").model == "shisa-ai/shisa-de-2.1"
+    assert resolve_calibration("shisa-ai/soku-2.1").model == "shisa-ai/soku-2.1"
+    assert resolve_calibration("shisa-ai/shisa-de-2.1").model == "shisa-ai/soku-2.1"
     assert resolve_calibration("DE-2").model == "shisa-ai/shisa-de-2"
 
 
 @pytest.mark.parametrize("name,checkpoint", [
-    ("shisa-ai/shisa-de-2.1", "shisa-ai/shisa-de-2.1"),
-    ("shisa-ai/shisa-de-2.1-FP8-dynamic", "shisa-ai/shisa-de-2.1"),
-    ("/models/shisa-de-2.1", "shisa-ai/shisa-de-2.1"),
-    ("shisa-de-2.1", "shisa-ai/shisa-de-2.1"),
+    ("shisa-ai/soku-2.1", "shisa-ai/soku-2.1"),
+    ("shisa-ai/soku-2.1-FP8-dynamic", "shisa-ai/soku-2.1"),
+    ("/models/soku-2.1", "shisa-ai/soku-2.1"),
+    ("soku-2.1", "shisa-ai/soku-2.1"),
+    # Former checkpoint names still resolve to Soku 2.1.
+    ("shisa-ai/shisa-de-2.1", "shisa-ai/soku-2.1"),
+    ("shisa-ai/shisa-de-2.1-FP8-dynamic", "shisa-ai/soku-2.1"),
+    ("/models/shisa-de-2.1", "shisa-ai/soku-2.1"),
+    ("shisa-de-2.1", "shisa-ai/soku-2.1"),
     ("shisa-ai/shisa-de-2", "shisa-ai/shisa-de-2"),
     ("shisa-ai/shisa-de-2-FP8-dynamic", "shisa-ai/shisa-de-2"),
     ("shisa-ai/shisa-de-1-FP8-dynamic", "shisa-ai/shisa-de-1"),
     # Not a released checkpoint: training arms, other versions, look-alikes.
     ("de2-v4-lr5e5-e3-s7", None),
     ("de2-some-arm", None),
+    ("shisa-ai/soku-2.2", None),
+    ("shisa-ai/soku-21", None),
+    ("shisa-ai/soku-2.10", None),
     ("shisa-ai/shisa-de-2.2", None),
     ("shisa-ai/shisa-de-21", None),
-    ("shisa-ai/shisa-de-2.10", None),
+    ("my-soku-2.1x", None),
     ("my-shisa-de-2.1x", None),
 ])
 def test_a_released_checkpoint_is_recognised_by_its_name(name, checkpoint):
     assert released_checkpoint(name) == checkpoint
 
 
-def test_a_quantized_repo_gets_its_original_checkpoints_record():
-    model = DecisionModel(base_url="http://test.local", model="shisa-ai/shisa-de-2.1-FP8-dynamic", api_key="",
+@pytest.mark.parametrize("model_id", ["shisa-ai/soku-2.1-FP8-dynamic", "shisa-ai/shisa-de-2.1-FP8-dynamic"])
+def test_a_quantized_repo_gets_its_original_checkpoints_record(model_id):
+    model = DecisionModel(base_url="http://test.local", model=model_id, api_key="",
                           transport=httpx.MockTransport(StubDE2Server()))
-    assert model.calibration.model == "shisa-ai/shisa-de-2.1"
+    assert model.calibration.model == "shisa-ai/soku-2.1"
     assert model.calibration_level == "checkpoint" and model.calibration_applied
     model.close()
 
 
 def test_the_client_applies_the_record_of_the_checkpoint_it_serves():
-    for model_id in ("shisa-ai/shisa-de-2", "shisa-ai/shisa-de-2.1"):
+    for model_id, checkpoint in (
+        ("shisa-ai/shisa-de-2", "shisa-ai/shisa-de-2"),
+        ("shisa-ai/soku-2.1", "shisa-ai/soku-2.1"),
+        ("shisa-ai/shisa-de-2.1", "shisa-ai/soku-2.1"),
+    ):
         model = DecisionModel(base_url="http://test.local", model=model_id, api_key="",
                               transport=httpx.MockTransport(StubDE2Server()))
-        assert model.calibration.model == model_id and model.calibration_applied
+        assert model.calibration.model == checkpoint and model.calibration_applied
         assert model.calibration_level == "checkpoint"
         model.close()
     with pytest.warns(UserWarning, match="not applied"):
@@ -1428,7 +1450,7 @@ def test_a_calibration_spec_accepts_common_family_spellings(spec, family):
 
 
 def test_a_calibration_spec_that_is_neither_a_family_nor_a_file_is_an_error(capsys):
-    from shisa_de import cli
+    from soku import cli
 
     assert resolve_calibration(None) is None and resolve_calibration("auto") is None
     with pytest.raises(ValueError, match="neither a family"):
@@ -1643,7 +1665,7 @@ def test_an_image_does_not_mutate_or_enter_the_evidence(tmp_path):
 
 
 def test_a_local_image_is_prepared_once_for_many_heads(tmp_path, monkeypatch):
-    from shisa_de import client as client_module
+    from soku import client as client_module
 
     path = tmp_path / "cat.png"
     path.write_bytes(b"\x89PNG\r\n\x1a\n" + b"pretend image bytes")
@@ -1799,7 +1821,7 @@ def test_overflow_fails_without_partial_answer():
 
 
 def test_overflow_fallback_accounting_and_incomplete_scores():
-    from shisa_de.overflow import _check_read
+    from soku.overflow import _check_read
     with pytest.raises(ReadoutError, match="incomplete"):
         _check_read(LetterRead(logprobs={"A": 0}, probabilities={"A": 1}), 2)
     calls = []
@@ -1833,7 +1855,7 @@ def test_max_logprobs_is_forwarded_without_changing_default():
 
 def test_overflow_replays_measured_component_distributions():
     from pathlib import Path
-    from shisa_de.readout import LETTERS
+    from soku.readout import LETTERS
     fixture = json.loads((Path(__file__).parent / "fixtures" / "overflow-replay.json").read_text())
     for case in fixture["cases"]:
         class Replay:
@@ -2259,7 +2281,7 @@ def test_a_response_without_the_prompt_tokens_leaves_the_render_unverified():
 
 
 def test_doctor_probe_reports_the_read_and_the_chat_render(capsys):
-    from shisa_de import cli
+    from soku import cli
 
     server = StubDE2Server()
     def handler(request):
@@ -2277,7 +2299,7 @@ def test_doctor_probe_reports_the_read_and_the_chat_render(capsys):
         built.readout._tokenizer = server.tokenizer
         return built
 
-    import shisa_de.cli as cli_module
+    import soku.cli as cli_module
     original = cli_module.DecisionModel
     cli_module.DecisionModel = factory
     try:
@@ -2411,7 +2433,7 @@ def test_compound_is_set_per_call_on_de1():
 
 
 def test_the_cli_passes_the_read_options_through(capsys):
-    from shisa_de import cli
+    from soku import cli
 
     args = cli.build_parser().parse_args(
         ["doctor", "--model", "de2-x", "--no-reasoning", "--reasoning-prob", "0.5", "--reasoning-len", "64"])

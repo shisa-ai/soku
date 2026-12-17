@@ -36,7 +36,7 @@ jobs:
           import os
           import tomllib
           from pathlib import Path
-          from shisa_de import __version__
+          from soku import __version__
           version = tomllib.loads(Path('pyproject.toml').read_text())['project']['version']
           assert version == __version__, 'Package version fields disagree'
           assert os.environ['RELEASE_TAG'] == f'v{version}', 'Tag does not match package version'
@@ -49,14 +49,14 @@ jobs:
           .venv/bin/python -m twine check --strict dist/*
       - name: Smoke-test installed wheel
         run: |
-          uv venv --python 3.12 /tmp/shisa-de-wheel
-          uv pip install --python /tmp/shisa-de-wheel/bin/python dist/*.whl
+          uv venv --python 3.12 /tmp/soku-wheel
+          uv pip install --python /tmp/soku-wheel/bin/python dist/*.whl
           cd /tmp
-          /tmp/shisa-de-wheel/bin/shisa-de --help
-          /tmp/shisa-de-wheel/bin/python - <<'PY'
+          /tmp/soku-wheel/bin/soku --help
+          /tmp/soku-wheel/bin/python - <<'PY'
           from importlib import resources
-          from shisa_de import DecisionModel, Noul
-          assert resources.files('shisa_de').joinpath('data/calibration.json').is_file()
+          from soku import DecisionModel, Noul
+          assert resources.files('soku').joinpath('data/calibration.json').is_file()
           with DecisionModel() as model:
               prompt = model.readout.render('test', Noul('Is this a test?'))
               model.readout.check_boundary(prompt, model.readout.slots(2))
@@ -66,8 +66,8 @@ jobs:
         with:
           name: dist
           path: |
-            dist/shisa_de-*.whl
-            dist/shisa_de-*.tar.gz
+            dist/soku-*.whl
+            dist/soku-*.tar.gz
           if-no-files-found: error
 
   publish:
@@ -75,7 +75,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: pypi-publish
-      url: https://pypi.org/project/shisa-de/
+      url: https://pypi.org/project/soku/
     permissions:
       id-token: write
     steps:

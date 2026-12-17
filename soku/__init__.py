@@ -1,17 +1,17 @@
-"""Shisa DE: typed questions in, typed answers out.
+"""Shisa Soku: typed questions in, typed answers out.
 
-    >>> from shisa_de import DecisionModel
-    >>> de = DecisionModel.from_pretrained("shisa-ai/shisa-de-1")
-    >>> de.classify({"ticket": "I was charged twice."}, {"intent": ["refund", "cancel"]})
+    >>> from soku import DecisionModel
+    >>> model = DecisionModel.from_pretrained("shisa-ai/shisa-de-1")
+    >>> model.classify({"ticket": "I was charged twice."}, {"intent": ["refund", "cancel"]})
     {'intent': 'refund'}
 
 The readout contract, with full samples, is in `docs/READOUT.md`. The model is
 served rather than loaded, so nothing here downloads weights.
 
 DE-1 and DE-2 are read through different contracts (`docs/READOUT-DE2.md` for
-what DE-2 changes). The client picks the contract from the served model id, then
-the tokenizer source, and otherwise assumes DE-2 with a warning; pass `family=`
-to declare it.
+what DE-2 changes); Soku 2.1 uses the DE-2 contract. The client picks the
+contract from the served model id, then the tokenizer source, and otherwise
+assumes DE-2 with a warning; pass `family=` to declare it.
 """
 
 from .calibration import (
@@ -59,7 +59,7 @@ from .readout import (
 )
 from .state import QUOTE_DELIMITERS, strip_quote_delimiters
 
-__version__ = "0.6.1"
+__version__ = "0.7.0"
 
 __all__ = [
     "Answer",

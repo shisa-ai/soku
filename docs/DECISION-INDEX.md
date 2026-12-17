@@ -1,4 +1,4 @@
-# Decision Index 0.3 with shisa-de
+# Decision Index 0.3 with soku
 
 How `shisa-ai/shisa-de-2` was run on the public
 [Decision Index](https://github.com/apolinario/decision-index) 0.3 suite through
@@ -67,11 +67,11 @@ here used 96 GB cards), vLLM 0.30.0, and access to
 ### 1. Install
 
 ```bash
-git clone https://github.com/shisa-ai/shisa-de
+git clone https://github.com/shisa-ai/soku
 git clone https://github.com/apolinario/decision-index
 git -C decision-index checkout 62d2f51
 
-cd shisa-de
+cd soku
 python -m venv .venv
 .venv/bin/pip install -e . -e "../decision-index[rebuild]"
 ```

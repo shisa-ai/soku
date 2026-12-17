@@ -6,7 +6,7 @@ import httpx
 import pytest
 
 pytest.importorskip("decision_index")
-from scripts.decision_index_engine import ShisaDE2Engine, Unsupported
+from scripts.decision_index_engine import SokuEngine, Unsupported
 
 
 class FakeReadout:
@@ -19,7 +19,7 @@ class FakeReadout:
 
 
 def engine():
-    result = ShisaDE2Engine.__new__(ShisaDE2Engine)
+    result = SokuEngine.__new__(SokuEngine)
     result.max_tokens = 10
     result.repeat = 2
     calls = []

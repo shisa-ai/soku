@@ -1,4 +1,4 @@
-"""Run the Decision Index public suite through the shisa-de client and score it.
+"""Run the Decision Index public suite through the soku client and score it.
 
 Needs the Decision Index kit importable (``pip install -e`` its checkout), a
 built suite directory, and one local vLLM server per ``--endpoint``. The suite
@@ -24,10 +24,10 @@ import httpx
 from decision_index.runner import iter_rows
 from decision_index.suite.io import Suite
 
-import shisa_de
+import soku
 
 ROOT = Path(__file__).resolve().parents[1]
-ENGINE = "scripts.decision_index_engine:ShisaDE2Engine"
+ENGINE = "scripts.decision_index_engine:SokuEngine"
 
 
 def split(suite_dir, edition, shards, out):
@@ -59,7 +59,7 @@ def manifest(endpoint, model, shard, shards, note):
         "max_model_len": served["max_model_len"],
         "system_fingerprint": probe.get("system_fingerprint"),
         "vllm": version.json().get("version") if version.status_code == 200 else None,
-        "shisa_de": f"{shisa_de.__version__} ({commit or 'no git checkout'})",
+        "soku": f"{soku.__version__} ({commit or 'no git checkout'})",
         "shard": f"{shard} of {shards}, round-robin over the suite",
         "note": note,
     }

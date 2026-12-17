@@ -19,7 +19,7 @@ QUESTION_TYPES = ("noul", "choice", "score")
 #: The letter-slot limit: one answer letter per option, so at most this many
 #: options or levels in one prompt. It binds every DE-1 prompt, and every DE-2
 #: noul, score and image question; DE-2 text choices go up to the 256-code
-#: codebook (`shisa_de.readout.MAX_CODES`). TypeSafe's hosted API allows 255
+#: codebook (`soku.readout.MAX_CODES`). TypeSafe's hosted API allows 255
 #: options and 10 levels.
 MAX_OPTIONS = 26
 

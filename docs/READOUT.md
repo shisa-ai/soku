@@ -4,7 +4,7 @@ DE-1 answers one typed question about one state and returns a distribution over
 the answer options. It does not write prose and it does not answer two questions
 in one request. This page is the complete contract: the request, the rendered
 prompt, the answer slots, the fallback, and the arithmetic that turns logprobs
-into answers. Everything in the `shisa_de` package implements this page, and a
+into answers. Everything in the `soku` package implements this page, and a
 client in another language can be written from it.
 
 Measured numbers on this page come from `shisa-ai/shisa-de-1` served by
@@ -18,7 +18,7 @@ fingerprint changes; logprobs move slightly between serving shapes.
 
 Readout identity describes the answer-producing contract, not the client build.
 Implementation-only fixes do not change it. Client releases are identified
-separately by `shisa_de.__version__`.
+separately by `soku.__version__`.
 
 This page is the DE-1 contract. DE-2 is read through `de2-codebook-v1`, which
 keeps this scaffold and changes the read; [the DE-2 readout](READOUT-DE2.md)
@@ -279,7 +279,7 @@ for letter in letters:
 If that fails, the client's tokenizer is not the served checkpoint's tokenizer,
 and every letter logprob would be read from the wrong position. Fail loudly
 instead. `Readout.check_boundary` runs this on every question, and
-`shisa-de doctor` runs it before you depend on an endpoint.
+`soku doctor` runs it before you depend on an endpoint.
 
 ## 5. Reading the distribution
 
@@ -429,7 +429,7 @@ logprob-derived probabilities.
 **When the record is applied.** A record names the checkpoint, the readout
 version and the serving shape it was fitted on. The client compares that with
 the served model and reports one of four levels (`Calibration.applicability`,
-`shisa-de doctor`):
+`soku doctor`):
 
 | Level | Meaning | Bundled record | Record passed as `calibration=` |
 | --- | --- | --- | --- |
@@ -448,7 +448,7 @@ record is applied, answers are raw, `Answer.calibrated` is `False`, and
 `de1-letter-slots-v1`. v2 added the image path and v3 added overflow
 orchestration; neither changed the direct text read, so the record still
 describes this client's direct text answers. `CALIBRATION_COMPATIBLE` in
-`shisa_de/readout.py` lists, for each current readout version, the earlier
+`soku/readout.py` lists, for each current readout version, the earlier
 versions whose direct text read is answer-identical. A future version that
 changes that read must leave its predecessors out of the list, which fails
 every record fitted against them until it is re-fitted.
@@ -528,14 +528,14 @@ def ask(state, criterion, options, api_key, base_url="https://api.shisa.ai/opena
 ## 11. Verification
 
 ```bash
-shisa-de doctor                        # endpoint, model id, family, boundary check, calibration
-shisa-de doctor --probe                # also one live read and the chat system render
-shisa-de explain --labels spam,ham     # every step of one readout, printed
+soku doctor                        # endpoint, model id, family, boundary check, calibration
+soku doctor --probe                # also one live read and the chat system render
+soku explain --labels spam,ham     # every step of one readout, printed
 python -m pytest tests/                # offline: rendering, slots, fallback accounting
-SHISA_DE_LIVE=1 python -m pytest tests/test_live.py    # against a live endpoint
+SOKU_LIVE=1 python -m pytest tests/test_live.py    # against a live endpoint
 ```
 
-`shisa-de explain` prints the rendered prompt, the resolved slot token ids, the
+`soku explain` prints the rendered prompt, the resolved slot token ids, the
 top logprobs with the answer slots marked, the normalized distribution, and the
 equivalent `curl`. It is the fastest way to confirm that a new endpoint behaves
 like the one described here.
@@ -736,19 +736,22 @@ from that held-out run; offline tests reproduce their choices and score maps.
 ## 14. Families and readout identities
 
 Two contracts are current, one per model family, and both are named in
-`shisa_de/readout.py` (`READOUT_VERSIONS`):
+`soku/readout.py` (`READOUT_VERSIONS`):
 
 | Family | Readout version | Contract |
 | --- | --- | --- |
 | `de1` | `de1-letter-slots-v3` | This page |
 | `de2` | `de2-codebook-v1` | [The DE-2 readout](READOUT-DE2.md) |
 
+Soku 2.1 is read through the `de2` family and `de2-codebook-v1`.
+
 The family decides the readout version, the read policy, the option limit, and
 which calibration record is considered. It is resolved once, when the client is
 built, in this order:
 
 1. `DecisionModel(family="de1")`, or `--family` on the command line.
-2. A slug in the served model id: `shisa-ai/shisa-de-1`, `de1-...`, `de2-...`.
+2. A slug in the served model id: `shisa-ai/shisa-de-1`, `de1-...`, `de2-...`,
+   `soku-...`.
 3. A slug in the tokenizer source, for a server that aliases the model id.
 4. Otherwise `de2`, as an assumption. The client warns, and `doctor` prints
    `family de2 (assumed)`.

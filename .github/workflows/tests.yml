@@ -26,7 +26,7 @@ jobs:
           python -m pip install --force-reinstall --no-deps dist/*.whl
           cd "${RUNNER_TEMP}"
           python - <<'PY'
-          from shisa_de import DecisionModel, Noul
+          from soku import DecisionModel, Noul
           with DecisionModel() as model:
               prompt = model.readout.render("test", Noul("Is this a test?"))
               model.readout.check_boundary(prompt, model.readout.slots(2))

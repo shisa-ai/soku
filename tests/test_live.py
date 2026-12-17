@@ -1,11 +1,11 @@
-"""Live tests against a served DE-1 or DE-2. Opt in with SHISA_DE_LIVE=1.
+"""Live tests against a served DE-1 or DE-2. Opt in with SOKU_LIVE=1.
 
-    SHISA_DE_LIVE=1 python -m pytest tests/test_live.py -v
-    SHISA_DE_LIVE=1 SHISA_DE_ENDPOINT=http://127.0.0.1:8021 SHISA_DE_MODEL=de2-v4-lr5e5-e3-s7 \
-        SHISA_DE_TOKENIZER=google/gemma-4-26B-A4B-it python -m pytest tests/test_live.py -v
+    SOKU_LIVE=1 python -m pytest tests/test_live.py -v
+    SOKU_LIVE=1 SOKU_ENDPOINT=http://127.0.0.1:8021 SOKU_MODEL=de2-v4-lr5e5-e3-s7 \
+        SOKU_TOKENIZER=google/gemma-4-26B-A4B-it python -m pytest tests/test_live.py -v
 
-The default is Shisa API DE-2, which needs SHISA_API_KEY. `SHISA_DE_MODEL` and
-`SHISA_DE_TOKENIZER` point the suite at another served model; tests that assert
+The default is Shisa API DE-2, which needs SHISA_API_KEY. `SOKU_MODEL` and
+`SOKU_TOKENIZER` point the suite at another served model; tests that assert
 one family's contract skip on the other. These tests spend real requests, so
 they stay out of the default run.
 """
@@ -19,11 +19,11 @@ import zlib
 
 import pytest
 
-from shisa_de import DEFAULT_MODEL, DE2_READOUT_VERSION, Choice, DecisionModel, Noul, Score
+from soku import DEFAULT_MODEL, DE2_READOUT_VERSION, Choice, DecisionModel, Noul, Score
 
 pytestmark = pytest.mark.skipif(
-    os.environ.get("SHISA_DE_LIVE") != "1",
-    reason="set SHISA_DE_LIVE=1 to run against a live endpoint",
+    os.environ.get("SOKU_LIVE") != "1",
+    reason="set SOKU_LIVE=1 to run against a live endpoint",
 )
 
 SPAM = {
@@ -35,8 +35,8 @@ SPAM = {
 @pytest.fixture(scope="module")
 def model():
     with DecisionModel.from_pretrained(
-        os.environ.get("SHISA_DE_MODEL") or DEFAULT_MODEL,
-        tokenizer=os.environ.get("SHISA_DE_TOKENIZER") or None,
+        os.environ.get("SOKU_MODEL") or DEFAULT_MODEL,
+        tokenizer=os.environ.get("SOKU_TOKENIZER") or None,
     ) as served:
         yield served
 
@@ -180,13 +180,13 @@ def test_de2_thinks_when_the_repeated_read_is_unsure(model):
     question = Choice("Which option is correct?", {"a": "270", "b": "280", "c": "290", "d": "391"})
     # A gate of 1.0 sends every question that is not certain through a thought.
     with DecisionModel(base_url=model.base_url, model=model.model, think_gate=1.0,
-                       tokenizer=os.environ.get("SHISA_DE_TOKENIZER") or None) as eager:
+                       tokenizer=os.environ.get("SOKU_TOKENIZER") or None) as eager:
         result = eager.decide("What is 17 * 23 - 111?", {"sum": question})
     answer = result.answers["sum"]
     assert answer.strategy == "repeat2-think" and answer.requests == 3
     assert 0 < answer.thought_tokens <= eager.think_budget and answer.thought_closed is not None
     assert result["sum"] == "b"
     assert result.usage["thought_tokens"] == answer.thought_tokens
-    # The DE-2 and DE-2.1 records carry a `think` entry; an answer after a thought takes it when the record applies.
+    # The DE-2 and Soku 2.1 records carry a `think` entry; an answer after a thought takes it when the record applies.
     expected = eager.calibration.temperature_for("choice", "think") if eager.calibration_applied else 1.0
     assert answer.calibrated is (expected != 1.0) and answer.temperature == expected

@@ -9,9 +9,9 @@ Register a pending publisher at <https://pypi.org/manage/account/publishing/>:
 
 | Field | Value |
 | --- | --- |
-| Project | `shisa-de` |
+| Project | `soku` |
 | GitHub owner | `shisa-ai` |
-| Repository | `shisa-de` |
+| Repository | `soku` |
 | Workflow | `publish.yml` |
 | Environment | `pypi-publish` |
 
@@ -22,7 +22,7 @@ The first successful upload creates the PyPI project.
 ## Release checklist
 
 1. Check `git status -sb` and keep unrelated work out of the release.
-2. Update both version fields: `pyproject.toml` and `shisa_de/__init__.py`.
+2. Update both version fields: `pyproject.toml` and `soku/__init__.py`.
 3. Add short release notes to `CHANGELOG.md`. Run `python -m pytest tests/`
    and review the README examples.
 4. Commit the release files, then push the commit and an annotated tag:
@@ -41,18 +41,18 @@ The first successful upload creates the PyPI project.
    gh release create v0.1.0 --title "v0.1.0" --generate-notes
    ```
 
-6. Open [Publish to PyPI](https://github.com/shisa-ai/shisa-de/actions/workflows/publish.yml).
+6. Open [Publish to PyPI](https://github.com/shisa-ai/soku/actions/workflows/publish.yml).
    The build checks version consistency, runs tests, builds and checks both
    distributions, and smoke-tests the installed wheel and tokenizer.
 7. Once the build passes, review the run and approve the `pypi-publish` deployment.
 8. Verify the published install:
 
    ```bash
-   uvx --refresh --from 'shisa-de==0.1.0' shisa-de --help
+   uvx --refresh --from 'soku==0.1.0' soku --help
    ```
 
-9. Check that <https://pypi.org/project/shisa-de/> shows the released version.
-   Check that <https://github.com/shisa-ai/shisa-de/releases> shows the
+9. Check that <https://pypi.org/project/soku/> shows the released version.
+   Check that <https://github.com/shisa-ai/soku/releases> shows the
    corresponding GitHub release.
 
 PyPI does not allow replacing uploaded distribution files. Release a new

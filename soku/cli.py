@@ -1,4 +1,4 @@
-"""Command line: `shisa-de doctor`, `shisa-de ask`, `shisa-de explain`.
+"""Command line: `soku doctor`, `soku ask`, `soku explain`.
 
 `doctor` checks an endpoint before you depend on it. `ask` is the one-line
 classification call. `explain` prints every step of the readout for one
@@ -78,7 +78,7 @@ def _common(parser: argparse.ArgumentParser) -> None:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog="shisa-de", description=__doc__.splitlines()[0])
+    parser = argparse.ArgumentParser(prog="soku", description=__doc__.splitlines()[0])
     sub = parser.add_subparsers(dest="command", required=True)
 
     doctor = sub.add_parser("doctor", help="check an endpoint, the served model, and the answer boundary")
@@ -233,7 +233,7 @@ def _explain(model: DecisionModel, args: argparse.Namespace) -> int:
     print(f"curl -s {shlex.quote(model.base_url + '/v1/completions')} \\")
     print("  -H 'Content-Type: application/json' \\")
     if _api_key_from_env():
-        print('  -H "Authorization: Bearer ${SHISA_DE_API_KEY:-$SHISA_API_KEY}" \\')
+        print('  -H "Authorization: Bearer ${SOKU_API_KEY:-$SHISA_API_KEY}" \\')
     print(f"  -d {shlex.quote(json.dumps(body))}")
     print()
     if de2:

@@ -1,4 +1,4 @@
-"""Calibration and confidence for DE answers.
+"""Calibration and confidence for DE and Soku answers.
 
 Two numbers are kept apart on purpose:
 
@@ -20,8 +20,8 @@ another.
 
 A record is applied on its own only to the checkpoint it was fitted on, read
 through a readout its fit still describes (`Calibration.applicability`). The
-DE-2 record holds one fit per read, because the single read, the repeated read
-and the read after a thought are differently overconfident.
+DE-2 and Soku 2.1 records hold one fit per read, because the single read, the
+repeated read and the read after a thought are differently overconfident.
 """
 
 from __future__ import annotations
@@ -47,7 +47,12 @@ CALIBRATION_FILES = {"de1": CALIBRATION_FILE, "de2": "data/calibration-de2.json"
 CHECKPOINT_CALIBRATION_FILES = {
     "shisa-ai/shisa-de-1": CALIBRATION_FILE,
     "shisa-ai/shisa-de-2": "data/calibration-de2.json",
-    "shisa-ai/shisa-de-2.1": "data/calibration-de2.1.json",
+    "shisa-ai/soku-2.1": "data/calibration-soku-2.1.json",
+}
+
+#: Former checkpoint ids that still resolve to their renamed checkpoint.
+CHECKPOINT_ALIASES = {
+    "shisa-ai/shisa-de-2.1": "shisa-ai/soku-2.1",
 }
 
 
@@ -55,17 +60,22 @@ def released_checkpoint(name: str | None) -> str | None:
     """The released checkpoint a model id or tokenizer name refers to, or `None`.
 
     An exact id, or a name that contains a released checkpoint's name as its
-    own token: `shisa-ai/shisa-de-2.1-FP8-dynamic` or a local `shisa-de-2.1`
-    is DE-2.1, and `shisa-de-2.1` is never read as `shisa-de-2`. A training
-    arm such as `de2-v4-lr5e5-e3-s7` names no released checkpoint.
+    own token: `shisa-ai/soku-2.1-FP8-dynamic` or a local `soku-2.1` is Soku
+    2.1, and `soku-2.1` is never read as DE-2. The former `shisa-de-2.1` names
+    resolve to Soku 2.1 too. A training arm such as `de2-v4-lr5e5-e3-s7` names
+    no released checkpoint.
     """
     text = str(name or "").lower()
     if text in CHECKPOINT_CALIBRATION_FILES:
         return text
-    for checkpoint in sorted(CHECKPOINT_CALIBRATION_FILES, key=len, reverse=True):
-        slug = re.escape(checkpoint.split("/", 1)[1])
+    if text in CHECKPOINT_ALIASES:
+        return CHECKPOINT_ALIASES[text]
+    slugs = {checkpoint.split("/", 1)[1]: checkpoint for checkpoint in CHECKPOINT_CALIBRATION_FILES}
+    slugs.update({alias.split("/", 1)[1]: canonical for alias, canonical in CHECKPOINT_ALIASES.items()})
+    for slug_text in sorted(slugs, key=len, reverse=True):
+        slug = re.escape(slug_text)
         if re.search(rf"(?<![a-z0-9.]){slug}(?![a-z0-9.])", text):
-            return checkpoint
+            return slugs[slug_text]
     return None
 
 
@@ -209,7 +219,7 @@ class Calibration:
 
 def load_calibration(name: str = CALIBRATION_FILE) -> Calibration:
     """Load a calibration record shipped inside the package."""
-    text = resources.files("shisa_de").joinpath(name).read_text(encoding="utf-8")
+    text = resources.files("soku").joinpath(name).read_text(encoding="utf-8")
     return calibration_from_dict(json.loads(text), origin=name)
 
 
@@ -259,7 +269,7 @@ def resolve_calibration(spec: str | None) -> Calibration | None:
     """Resolve a `--calibration` argument.
 
     Accepts a family name in any common spelling (`de1`, `DE-2`), a released
-    checkpoint id (`shisa-ai/shisa-de-2.1`) or a path to a record. `None` or
+    checkpoint id (`shisa-ai/soku-2.1`) or a path to a record. `None` or
     `"auto"` means "let the client pick from the served model".
     """
     if spec is None or spec == "auto":

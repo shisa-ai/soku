@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.7.0
+
+Rename the client, repository and package from `shisa-de` to `soku`, and rename
+the DE-2.1 checkpoint to Soku 2.1. DE-1 and DE-2 keep their names and contracts;
+the readout versions, prompts, requests and bundled temperatures are unchanged.
+
+- Distribution `soku`, Python package `soku`, CLI `soku`, and environment
+  variables `SOKU_ENDPOINT`, `SOKU_API_KEY`, `SOKU_LIVE`, `SOKU_MODEL`,
+  `SOKU_TOKENIZER` and `SOKU_SUITES` replace the `shisa-de` / `SHISA_DE_*` names.
+  `SHISA_API_KEY` remains supported for the hosted platform.
+- Soku 2.1 replaces DE-2.1 as the model name and checkpoint id
+  (`shisa-ai/soku-2.1`). Its calibration record moves to
+  `soku/data/calibration-soku-2.1.json`. The former `shisa-ai/shisa-de-2.1`
+  checkpoint id and local `shisa-de-2.1` names still resolve to the same record,
+  so checkpoints downloaded under the old slug keep their calibration.
+- The client recognises `soku` in a model id or tokenizer name as the `de2`
+  family, so `shisa-ai/soku-2.1` is read and calibrated without declaring the
+  family or emitting an assumption warning.
+- Documentation and examples use Soku 2.1 and `soku`; DE-1 and DE-2 model names
+  and their readout contracts are unchanged.
+- Validation: `python -m pytest tests/` (282 passed, 14 skipped).
+
 ## 0.6.1
 
 Recognise a released checkpoint by its name, not only by its exact id. The readout

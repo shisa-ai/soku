@@ -1,7 +1,7 @@
-"""Decision Index engine using the unchanged Shisa DE-2 client contract.
+"""Decision Index engine using the unchanged DE-2 client contract.
 
 Requires the separately installed, pinned Decision Index reproduction kit.
-Run with ``--engine scripts.decision_index_engine:ShisaDE2Engine``. Use the
+Run with ``--engine scripts.decision_index_engine:SokuEngine``. Use the
 upstream runner's ``--compact`` flag to keep benchmark text out of results.
 ``--option policy=repeat`` reads twice and never thinks, ``policy=direct`` reads
 once; the default is the adaptive ``repeat-think``.
@@ -14,16 +14,16 @@ from pathlib import Path
 
 import httpx
 from decision_index.engines import Engine, Unsupported
-from shisa_de import Choice, DecisionModel, Noul
-from shisa_de.readout import MAX_CODES, READOUT_VERSIONS
+from soku import Choice, DecisionModel, Noul
+from soku.readout import MAX_CODES, READOUT_VERSIONS
 
 
 def sha256(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
-class ShisaDE2Engine(Engine):
-    name = "shisa-de2-client"
+class SokuEngine(Engine):
+    name = "soku-client"
     latency = (
         "Sequential suite request wall time including client rendering, all question "
         "reads and conditional thoughts, and local HTTP; excludes loading and warmup. "
@@ -62,8 +62,8 @@ class ShisaDE2Engine(Engine):
             "serving": json.loads(Path(serving_manifest).read_text()),
             "source_sha256": {
                 str(p.relative_to(root)): sha256(p)
-                for p in [Path(__file__), *sorted((root / "shisa_de").glob("*.py")),
-                          *sorted((root / "shisa_de/data").glob("*.json"))]
+                for p in [Path(__file__), *sorted((root / "soku").glob("*.py")),
+                          *sorted((root / "soku/data").glob("*.json"))]
             },
         }
 

@@ -1,4 +1,4 @@
-"""Collect raw DE-2 distributions for a calibration fit, through the shisa_de client.
+"""Collect raw DE-2 distributions for a calibration fit, through the soku client.
 
 Phase 1 reads every sampled question once and twice (no thinking). Phase 2 runs
 the thinking read on the questions the gate would send there (double-read top
@@ -9,8 +9,8 @@ probabilities in option order, with the gold option's index.
     python scripts/calibrate_de2_fit.py OUT_DIR
 
 The suites are `cases.jsonl` files in the research repository's layout
-(`SHISA_DE_SUITES`, default `~/research-jev-universal-classifiers/evals/suites`).
-The endpoint and model come from `SHISA_DE_ENDPOINT` and `SHISA_DE_MODEL`. Each
+(`SOKU_SUITES`, default `~/research-jev-universal-classifiers/evals/suites`).
+The endpoint and model come from `SOKU_ENDPOINT` and `SOKU_MODEL`. Each
 phase stops taking new work after 10 minutes; cases are shuffled first so the
 cut falls on every suite alike. The 2026-10-08 record was collected with
 `OUT_DIR 100000 100000` against a server started with `--max-num-seqs 64`.
@@ -24,9 +24,9 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from shisa_de import Choice, DecisionModel, Noul, Score, codes_for
+from soku import Choice, DecisionModel, Noul, Score, codes_for
 
-SUITES = Path(os.environ.get("SHISA_DE_SUITES") or Path.home() / "research-jev-universal-classifiers/evals/suites")
+SUITES = Path(os.environ.get("SOKU_SUITES") or Path.home() / "research-jev-universal-classifiers/evals/suites")
 OUT = Path(sys.argv[1])
 CAP = int(sys.argv[2]) if len(sys.argv) > 2 else 300
 THINK_CAP = int(sys.argv[3]) if len(sys.argv) > 3 else 1200
@@ -66,8 +66,8 @@ for path in sorted(SUITES.glob("*/*/cases.jsonl")):
 random.Random(13).shuffle(cases)  # so a time cap cuts every suite alike
 print("cases", len(cases), "questions", sum(len(q) for _, _, q in cases), flush=True)
 
-de = DecisionModel.from_endpoint(os.environ.get("SHISA_DE_ENDPOINT") or "http://127.0.0.1:8027/v1",
-                                 model=os.environ.get("SHISA_DE_MODEL") or "shisa-ai/shisa-de-2",
+de = DecisionModel.from_endpoint(os.environ.get("SOKU_ENDPOINT") or "http://127.0.0.1:8027/v1",
+                                 model=os.environ.get("SOKU_MODEL") or "shisa-ai/shisa-de-2",
                                  api_key="", local_files_only=True, timeout=900, max_workers=1)
 
 

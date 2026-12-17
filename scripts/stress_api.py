@@ -18,8 +18,8 @@ import zlib
 
 import httpx
 
-from shisa_de import Choice
-from shisa_de.readout import Readout, READOUT_VERSION
+from soku import Choice
+from soku.readout import Readout, READOUT_VERSION
 
 
 class BudgetStop(RuntimeError):
@@ -142,10 +142,10 @@ def run(args):
     output = Path(args.output)
     output.mkdir(parents=True, exist_ok=False)
     meter = Meter(output / 'http.jsonl', args.max_requests, args.seconds)
-    endpoint = os.environ.get('SHISA_DE_ENDPOINT', 'https://api.shisa.ai/openai').rstrip('/')
+    endpoint = os.environ.get('SOKU_ENDPOINT', 'https://api.shisa.ai/openai').rstrip('/')
     if endpoint.endswith('/v1'):
         endpoint = endpoint[:-3]
-    readout = Readout(endpoint, 'shisa-ai/shisa-de-1', api_key=os.environ.get('SHISA_DE_API_KEY') or os.environ.get('SHISA_API_KEY'),
+    readout = Readout(endpoint, 'shisa-ai/shisa-de-1', api_key=os.environ.get('SOKU_API_KEY') or os.environ.get('SHISA_API_KEY'),
                       timeout=60, transport=meter)
     metadata = {'started_utc': datetime.now(timezone.utc).isoformat(), 'endpoint': endpoint,
                 'model': readout.model, 'readout_version': READOUT_VERSION, 'args': vars(args),
