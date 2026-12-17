@@ -66,8 +66,8 @@ jobs:
         with:
           name: dist
           path: |
-            dist/soku-*.whl
-            dist/soku-*.tar.gz
+            dist/shisa_soku-*.whl
+            dist/shisa_soku-*.tar.gz
           if-no-files-found: error
 
   publish:
@@ -75,7 +75,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: pypi-publish
-      url: https://pypi.org/project/soku/
+      url: https://pypi.org/project/shisa-soku/
     permissions:
       id-token: write
     steps:

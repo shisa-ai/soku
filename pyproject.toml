@@ -3,7 +3,7 @@ requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "soku"
+name = "shisa-soku"
 version = "0.7.0"
 description = "Talk to Shisa Soku 2.1, DE-1 and DE-2 decision models: typed questions in, typed answers out"
 readme = "README.md"

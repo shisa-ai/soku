@@ -2,11 +2,11 @@
 
 ## 0.7.0
 
-Rename the client, repository and package from `shisa-de` to `soku`, and rename
+Rename the client and repository to `soku`, the distribution to `shisa-soku`, and
 the DE-2.1 checkpoint to Soku 2.1. DE-1 and DE-2 keep their names and contracts;
 the readout versions, prompts, requests and bundled temperatures are unchanged.
 
-- Distribution `soku`, Python package `soku`, CLI `soku`, and environment
+- Distribution `shisa-soku`, Python package `soku`, CLI `soku`, and environment
   variables `SOKU_ENDPOINT`, `SOKU_API_KEY`, `SOKU_LIVE`, `SOKU_MODEL`,
   `SOKU_TOKENIZER` and `SOKU_SUITES` replace the `shisa-de` / `SHISA_DE_*` names.
   `SHISA_API_KEY` remains supported for the hosted platform.
