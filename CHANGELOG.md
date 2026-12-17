@@ -20,7 +20,7 @@ the readout versions, prompts, requests and bundled temperatures are unchanged.
   family or emitting an assumption warning.
 - Documentation and examples use Soku 2.1 and `soku`; DE-1 and DE-2 model names
   and their readout contracts are unchanged.
-- Validation: `python -m pytest tests/` (282 passed, 14 skipped).
+- Validation: `python -m pytest tests/` (285 passed, 14 skipped).
 
 ## 0.6.1
 

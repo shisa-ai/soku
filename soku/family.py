@@ -30,7 +30,8 @@ DE1_SLUG = re.compile(r"(?<![a-z0-9])de-?1(?![a-z0-9])", re.IGNORECASE)
 DE2_SLUG = re.compile(r"(?<![a-z0-9])de-?2(?![a-z0-9])", re.IGNORECASE)
 
 #: An explicit Soku marker: Soku 2.1 uses the DE-2 contract.
-SOKU_SLUG = re.compile(r"(?<![a-z0-9])soku(?![a-z0-9])", re.IGNORECASE)
+#: A parent directory named `soku` can also contain DE-1 downloads.
+SOKU_SLUG = re.compile(r"(?<![a-z0-9])soku(?![a-z0-9/\\])", re.IGNORECASE)
 
 FAMILIES = ("de1", "de2")
 

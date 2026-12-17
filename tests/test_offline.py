@@ -1210,6 +1210,8 @@ def test_calibration_is_applied_by_default_and_can_be_turned_off():
 @pytest.mark.parametrize("model_id,expected,explicit", [
     ("shisa-ai/shisa-de-1", "de1", True),
     ("de-1", "de1", True),
+    ("/work/soku/models/shisa-de-1", "de1", True),
+    (r"C:\soku\models\shisa-de-1", "de1", True),
     ("de1-cont-v1-lr2e5-s7", "de1", True),
     ("shisa-ai/shisa-de-2", "de2", True),
     ("shisa-ai/soku-2.1", "de2", True),
@@ -1375,6 +1377,16 @@ def test_a_quantized_repo_gets_its_original_checkpoints_record(model_id):
     model.close()
 
 
+def test_legacy_snapshot_keeps_its_tokenizer_path_and_served_id():
+    snapshot = "/cache/models--shisa-ai--shisa-de-2.1/snapshots/abc123"
+    with DecisionModel(model="local-alias", tokenizer=snapshot, api_key="") as model:
+        assert model.readout.model == "local-alias"
+        assert model.readout.tokenizer_source == snapshot
+        assert (model.family, model.family_source) == ("de2", "tokenizer")
+        assert model.calibration.model == "shisa-ai/soku-2.1"
+        assert model.calibration_applied
+
+
 def test_the_client_applies_the_record_of_the_checkpoint_it_serves():
     for model_id, checkpoint in (
         ("shisa-ai/shisa-de-2", "shisa-ai/shisa-de-2"),
@@ -1383,6 +1395,7 @@ def test_the_client_applies_the_record_of_the_checkpoint_it_serves():
     ):
         model = DecisionModel(base_url="http://test.local", model=model_id, api_key="",
                               transport=httpx.MockTransport(StubDE2Server()))
+        assert model.readout.model == model.readout.tokenizer_source == model_id
         assert model.calibration.model == checkpoint and model.calibration_applied
         assert model.calibration_level == "checkpoint"
         model.close()
