@@ -29,8 +29,13 @@ client loads only a tokenizer; model weights stay on the server.
 ## Install
 
 Use Python 3.10 or newer. The distribution is `shisa-soku`; the Python import
-and command are both `soku`. After the first PyPI release, install with
-`python -m pip install shisa-soku`. Until then, run this from the checkout root:
+and command are both `soku`. To install a published release from PyPI:
+
+```bash
+python -m pip install shisa-soku
+```
+
+To install from source instead, run this from the repository root:
 
 ```bash
 python -m pip install .

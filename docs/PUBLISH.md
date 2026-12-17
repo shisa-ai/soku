@@ -1,7 +1,8 @@
 # Publish to PyPI
 
-Releases use GitHub Actions and PyPI Trusted Publishing. No PyPI API token is
-stored in GitHub.
+Pushing a `v*` tag starts [Publish to PyPI](https://github.com/shisa-ai/soku/actions/workflows/publish.yml).
+Pushing `main` alone runs tests but does not publish. The workflow uses PyPI
+Trusted Publishing and waits for deployment approval before uploading.
 
 ## One-time setup
 
@@ -27,20 +28,12 @@ The first successful upload creates the PyPI project.
 2. Update both version fields: `pyproject.toml` and `soku/__init__.py`.
 3. Add short release notes to `CHANGELOG.md`. Run `python -m pytest tests/`
    and review the README examples.
-4. Commit the release files, then push the commit and an annotated tag:
+4. Commit the release files, run `git push origin main`, and wait for Tests to pass.
+5. Tag the tested commit. Replace `0.7.0` throughout with the release version.
 
    ```bash
-   git push origin main
-   git tag -a v0.1.0 -m "v0.1.0"
-   git push origin v0.1.0
-   ```
-
-   Replace `0.1.0` with the version being released.
-
-5. Create the GitHub release for the tag:
-
-   ```bash
-   gh release create v0.1.0 --title "v0.1.0" --generate-notes
+   git tag -a v0.7.0 -m "v0.7.0"
+   git push origin v0.7.0
    ```
 
 6. Open [Publish to PyPI](https://github.com/shisa-ai/soku/actions/workflows/publish.yml).
@@ -50,12 +43,15 @@ The first successful upload creates the PyPI project.
 8. Verify the published install:
 
    ```bash
-   uvx --refresh --from 'shisa-soku==0.1.0' soku --help
+   uvx --refresh --from 'shisa-soku==0.7.0' soku --help
    ```
 
 9. Check that <https://pypi.org/project/shisa-soku/> shows the released version.
-   Check that <https://github.com/shisa-ai/soku/releases> shows the
-   corresponding GitHub release.
+10. Create the GitHub release for the published tag:
+
+   ```bash
+   gh release create v0.7.0 --verify-tag --title "v0.7.0" --generate-notes
+   ```
 
 PyPI does not allow replacing uploaded distribution files. Release a new
 version for fixes; do not move a published version tag.
