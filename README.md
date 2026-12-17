@@ -1,21 +1,17 @@
 # soku
 
-A Python client for [Shisa Soku 2.1](https://huggingface.co/shisa-ai/soku-2.1),
-[Shisa DE-1](https://huggingface.co/shisa-ai/shisa-de-1), and
-[Shisa DE-2](https://huggingface.co/shisa-ai/shisa-de-2) decision models:
-classification and typed decisions.
+A Python client for classification and typed decisions with Shisa's decision models.
 
 Give it text, images, or structured data and a set of labels or questions. It
 returns answers, probabilities, and request usage, not generated prose. The
 client loads only a tokenizer; model weights stay on the server.
 
-- **DE-1** is available from your own OpenAI-compatible server.
-- **DE-2** is available on [Shisa API](https://platform.shisa.ai/) and as
-  [`shisa-ai/shisa-de-2`](https://huggingface.co/shisa-ai/shisa-de-2) from your
-  own OpenAI-compatible server; see [Use DE-2 and Soku 2.1](#use-de-2-and-soku-21).
+Use **Soku 2.1**, the latest model, via [Shisa API](https://platform.shisa.ai/)
+or download and self-host any of these models:
+
 - **Soku 2.1** ([`shisa-ai/soku-2.1`](https://huggingface.co/shisa-ai/soku-2.1))
-  is DE-2 with new weights: the same prompt, readout and policy, its own
-  calibration. Pass `model="shisa-ai/soku-2.1"` to use it.
+- **DE-2** ([`shisa-ai/shisa-de-2`](https://huggingface.co/shisa-ai/shisa-de-2))
+- **DE-1** ([`shisa-ai/shisa-de-1`](https://huggingface.co/shisa-ai/shisa-de-1))
 
 ## Benchmark snapshot
 
