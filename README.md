@@ -28,10 +28,11 @@ client loads only a tokenizer; model weights stay on the server.
 
 ## Install
 
-Requires Python 3.10 or newer.
+Use Python 3.10 or newer. Install from the root of this checkout in a fresh
+virtual environment. The `soku` project on PyPI is unrelated to this client.
 
 ```bash
-pip install soku
+python -m pip install .
 ```
 
 Release notes are in [CHANGELOG.md](CHANGELOG.md).
@@ -375,6 +376,11 @@ with DecisionModel.from_endpoint(
 ```bash
 soku doctor --base-url http://127.0.0.1:8000/v1 --model shisa-ai/soku-2.1 --probe
 ```
+
+**Already downloaded `shisa-ai/shisa-de-2.1`?** Keep the model ID your server
+advertises. If it serves an alias, pass `tokenizer="/models/shisa-de-2.1"`
+with the path to your existing download. The client uses Soku 2.1 calibration
+without renaming the directory or downloading the weights again.
 
 For your own DE-2 checkpoint under another name, pass `model=` as your server
 names it, `family="de2"`, and `tokenizer="google/gemma-4-26B-A4B-it"`.

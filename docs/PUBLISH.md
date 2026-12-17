@@ -5,7 +5,15 @@ stored in GitHub.
 
 ## One-time setup
 
-Register a pending publisher at <https://pypi.org/manage/account/publishing/>:
+**Release blocked:** [PyPI’s `soku` project](https://pypi.org/project/soku/)
+belongs to another publisher. Do not tag a release until Shisa controls the
+project or chooses a different distribution name. If the name changes, update
+`pyproject.toml`, the artifact patterns and project URL in `publish.yml`, and
+the install and verification commands. The import and CLI can remain `soku`.
+
+After the GitHub rename, configure Trusted Publishing on the project you
+control. For a new project, register a [pending publisher](https://pypi.org/manage/account/publishing/)
+using the chosen distribution name in place of `soku` in the Project field:
 
 | Field | Value |
 | --- | --- |
