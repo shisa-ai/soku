@@ -19,12 +19,25 @@ client loads only a tokenizer; model weights stay on the server.
 
 ## Benchmark snapshot
 
-| Benchmark | Shisa DE-1 | Jev |
-| --- | ---: | ---: |
-| [JevBench standard accuracy](https://github.com/fstandhartinger/jevbench) | 98.6% | 98.6% |
-| [JevBench hard accuracy](https://github.com/fstandhartinger/jevbench) | 64.9% | 73.0% |
-| [AG News accuracy](https://huggingface.co/datasets/fancyzhx/ag_news) | 89.5% | 90.0% |
-| [Median latency](https://huggingface.co/shisa-ai/shisa-de-1#evaluation) | 20 ms (local) | 223 ms (hosted) |
+| Benchmark | Soku 2.1 | DE-2 | DE-1 | Jev |
+| --- | ---: | ---: | ---: | ---: |
+| [Decision Index 0.3](https://github.com/apolinario/decision-index) (public index) | 60.89 | 58.89 | 50.19 | 57.96 |
+| [JevBench standard accuracy](https://github.com/fstandhartinger/jevbench) | 100.0% | 100.0% | 98.6% | 98.6% |
+| [JevBench hard accuracy](https://github.com/fstandhartinger/jevbench) | 82.0% | 77.5% | 64.9% | 73.0% |
+| [AG News accuracy](https://huggingface.co/datasets/fancyzhx/ag_news) | — | — | 89.5% | 90.0% |
+| Median latency | 55 ms (local) | 74 ms (local) | 20 ms (local) | 223 ms (hosted) |
+
+The [Soku 2.1 model card](https://huggingface.co/shisa-ai/soku-2.1#evaluation)
+compares Soku 2.1 and DE-2 with the adaptive policy. Its DE-2 public index
+(58.89) differs from the [DE-2 card](https://huggingface.co/shisa-ai/shisa-de-2#evaluation)
+(58.96) and [this client's run](docs/DECISION-INDEX.md#results) (59.01).
+DE-1's public index comes from the DE-2 card. The remaining DE-1 results,
+AG News scores and Jev latency come from the [DE-1 card](https://huggingface.co/shisa-ai/shisa-de-1#evaluation).
+A dash means the cards don't report a score.
+
+Latency isn't directly comparable across setups. Soku 2.1 ran on one RTX PRO
+6000 and DE-2 on one H20-3e. The cards don't give run dates and serving
+fingerprints for every result. We haven't rerun these benchmarks here.
 
 ## Install
 
